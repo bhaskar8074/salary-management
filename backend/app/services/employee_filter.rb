@@ -7,6 +7,19 @@ class EmployeeFilter
   end
 
   def call
-    @scope
+    relation = @scope
+    country = read_param(:country)
+    relation = relation.where(country:) if country
+    relation
+  end
+
+  private
+
+  def read_param(key)
+    value = @params[key] || @params[key.to_s]
+    return if value.nil?
+    return if value.is_a?(String) && value.strip.empty?
+
+    value.is_a?(String) ? value.strip : value
   end
 end
