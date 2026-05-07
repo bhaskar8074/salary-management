@@ -28,3 +28,6 @@ Metrics/MethodLength:
 
 RSpec/MultipleExpectations:
   Max: 5
+
+RSpec/ExampleLength:
+  Max: 30

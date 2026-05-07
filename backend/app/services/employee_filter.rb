@@ -1,25 +1,26 @@
 # frozen_string_literal: true
 
 class EmployeeFilter
+  FILTERS = {
+    country: ->(relation, value) { relation.where(country: value) },
+    job_title: ->(relation, value) { relation.where(job_title: value) },
+    department: ->(relation, value) { relation.where(department: value) },
+    search: lambda do |relation, value|
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(value.downcase)}%"
+      relation.where('LOWER(full_name) LIKE ?', pattern)
+    end
+  }.freeze
+
   def initialize(scope: Employee.all, params: {})
     @scope = scope
     @params = params || {}
   end
 
   def call
-    relation = @scope
-    country = read_param(:country)
-    relation = relation.where(country:) if country
-    job_title = read_param(:job_title)
-    relation = relation.where(job_title:) if job_title
-    department = read_param(:department)
-    relation = relation.where(department:) if department
-    search = read_param(:search)
-    if search
-      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(search.downcase)}%"
-      relation = relation.where('LOWER(full_name) LIKE ?', pattern)
+    FILTERS.reduce(@scope) do |relation, (key, filter)|
+      value = read_param(key)
+      value ? filter.call(relation, value) : relation
     end
-    relation
   end
 
   private
