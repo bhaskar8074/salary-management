@@ -17,5 +17,12 @@ RSpec.describe EmployeeFilter do
       result = described_class.new(scope: Employee.all, params: { country: 'US' }).call
       expect(result).to contain_exactly(match)
     end
+
+    it 'filters by job_title' do
+      match = create(:employee, job_title: 'Designer')
+      create(:employee, job_title: 'Engineer')
+      result = described_class.new(scope: Employee.all, params: { job_title: 'Designer' }).call
+      expect(result).to contain_exactly(match)
+    end
   end
 end
