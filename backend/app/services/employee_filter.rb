@@ -14,6 +14,11 @@ class EmployeeFilter
     relation = relation.where(job_title:) if job_title
     department = read_param(:department)
     relation = relation.where(department:) if department
+    search = read_param(:search)
+    if search
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(search.downcase)}%"
+      relation = relation.where('LOWER(full_name) LIKE ?', pattern)
+    end
     relation
   end
 
