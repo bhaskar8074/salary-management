@@ -12,6 +12,8 @@ class EmployeeFilter
     relation = relation.where(country:) if country
     job_title = read_param(:job_title)
     relation = relation.where(job_title:) if job_title
+    department = read_param(:department)
+    relation = relation.where(department:) if department
     relation
   end
 
