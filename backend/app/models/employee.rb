@@ -9,4 +9,5 @@ class Employee < ApplicationRecord
   validates :job_title, presence: true
   validates :department, presence: true
   validates :country, presence: true
+  validates :salary_cents, numericality: { only_integer: true, greater_than: 0 }
 end
