@@ -76,4 +76,12 @@ RSpec.describe Employee, type: :model do
     it { is_expected.to belong_to(:manager).class_name('Employee').optional }
     it { is_expected.to have_many(:reports).class_name('Employee').with_foreign_key(:manager_id).inverse_of(:manager) }
   end
+
+  describe 'employment_type' do
+    it 'only allows full_time, part_time, or contractor' do
+      employee = build(:employee, employment_type: 'intern')
+      expect(employee).not_to be_valid
+      expect(employee.errors[:employment_type]).not_to be_empty
+    end
+  end
 end
