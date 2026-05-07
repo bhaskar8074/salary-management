@@ -15,5 +15,24 @@ RSpec.describe Employee do
       expect(employee).not_to be_valid
       expect(employee.errors[:last_name]).to include("can't be blank")
     end
+
+    it 'requires email' do
+      employee = build(:employee, email: '')
+      expect(employee).not_to be_valid
+      expect(employee.errors[:email]).to include("can't be blank")
+    end
+
+    it 'requires email in valid format' do
+      employee = build(:employee, email: 'not-an-email')
+      expect(employee).not_to be_valid
+      expect(employee.errors[:email]).not_to be_empty
+    end
+
+    it 'requires unique email' do
+      create(:employee, email: 'duplicate@example.com')
+      employee = build(:employee, email: 'duplicate@example.com')
+      expect(employee).not_to be_valid
+      expect(employee.errors[:email]).to include('has already been taken')
+    end
   end
 end
