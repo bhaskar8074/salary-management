@@ -58,5 +58,11 @@ RSpec.describe Employee do
       expect(build(:employee, salary_cents: -1)).not_to be_valid
       expect(build(:employee, salary_cents: 1.5)).not_to be_valid
     end
+
+    it 'requires country to be a valid ISO alpha-2 code' do
+      employee = build(:employee, country: 'ZZ')
+      expect(employee).not_to be_valid
+      expect(employee.errors[:country]).not_to be_empty
+    end
   end
 end
