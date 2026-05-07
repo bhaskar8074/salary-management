@@ -10,6 +10,8 @@ class EmployeeFilter
     relation = @scope
     country = read_param(:country)
     relation = relation.where(country:) if country
+    job_title = read_param(:job_title)
+    relation = relation.where(job_title:) if job_title
     relation
   end
 
