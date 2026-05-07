@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe Employee do
+RSpec.describe Employee, type: :model do
   describe 'validations' do
     it 'requires first_name' do
       employee = build(:employee, first_name: '')
@@ -70,5 +70,10 @@ RSpec.describe Employee do
       expect(employee).to be_valid
       expect(employee.full_name).to eq('Jane Doe')
     end
+  end
+
+  describe 'associations' do
+    it { is_expected.to belong_to(:manager).class_name('Employee').optional }
+    it { is_expected.to have_many(:reports).class_name('Employee').with_foreign_key(:manager_id).inverse_of(:manager) }
   end
 end
