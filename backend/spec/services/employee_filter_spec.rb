@@ -10,5 +10,12 @@ RSpec.describe EmployeeFilter do
       result = described_class.new(scope:, params: {}).call
       expect(result.count).to eq(2)
     end
+
+    it 'filters by country' do
+      match = create(:employee, country: 'US')
+      create(:employee, country: 'CA')
+      result = described_class.new(scope: Employee.all, params: { country: 'US' }).call
+      expect(result).to contain_exactly(match)
+    end
   end
 end
