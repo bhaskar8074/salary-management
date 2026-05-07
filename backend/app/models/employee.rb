@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class Employee < ApplicationRecord
+  belongs_to :manager, class_name: 'Employee', inverse_of: :reports, optional: true
+  has_many :reports, class_name: 'Employee', foreign_key: :manager_id, inverse_of: :manager, dependent: :nullify
+
   before_validation :normalize_full_name
 
   validates :first_name, presence: true
