@@ -31,5 +31,12 @@ RSpec.describe EmployeeFilter do
       result = described_class.new(scope: Employee.all, params: { department: 'Marketing' }).call
       expect(result).to contain_exactly(match)
     end
+
+    it 'searches case-insensitively on full_name' do
+      match = create(:employee, first_name: 'Ada', last_name: 'Lovelace')
+      create(:employee, first_name: 'Bob', last_name: 'Smith')
+      result = described_class.new(scope: Employee.all, params: { search: 'ada' }).call
+      expect(result).to contain_exactly(match)
+    end
   end
 end
