@@ -52,5 +52,11 @@ RSpec.describe Employee do
       expect(employee).not_to be_valid
       expect(employee.errors[:country]).to include("can't be blank")
     end
+
+    it 'requires salary_cents to be a positive integer' do
+      expect(build(:employee, salary_cents: 0)).not_to be_valid
+      expect(build(:employee, salary_cents: -1)).not_to be_valid
+      expect(build(:employee, salary_cents: 1.5)).not_to be_valid
+    end
   end
 end
