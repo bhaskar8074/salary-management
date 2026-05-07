@@ -64,5 +64,11 @@ RSpec.describe Employee do
       expect(employee).not_to be_valid
       expect(employee.errors[:country]).not_to be_empty
     end
+
+    it 'derives full_name from first_name and last_name' do
+      employee = build(:employee, first_name: 'Jane', last_name: 'Doe', full_name: '')
+      expect(employee).to be_valid
+      expect(employee.full_name).to eq('Jane Doe')
+    end
   end
 end
