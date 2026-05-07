@@ -34,5 +34,23 @@ RSpec.describe Employee do
       expect(employee).not_to be_valid
       expect(employee.errors[:email]).to include('has already been taken')
     end
+
+    it 'requires job_title' do
+      employee = build(:employee, job_title: '')
+      expect(employee).not_to be_valid
+      expect(employee.errors[:job_title]).to include("can't be blank")
+    end
+
+    it 'requires department' do
+      employee = build(:employee, department: '')
+      expect(employee).not_to be_valid
+      expect(employee.errors[:department]).to include("can't be blank")
+    end
+
+    it 'requires country' do
+      employee = build(:employee, country: '')
+      expect(employee).not_to be_valid
+      expect(employee.errors[:country]).to include("can't be blank")
+    end
   end
 end
