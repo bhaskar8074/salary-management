@@ -13,6 +13,5 @@ FactoryBot.define do
     currency { 'USD' }
     hire_date { Date.new(2020, 1, 15) }
     employment_type { 'full_time' }
-    manager { nil }
   end
 end
