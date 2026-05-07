@@ -10,5 +10,29 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 0) do
+ActiveRecord::Schema[7.1].define(version: 2026_05_07_120000) do
+  create_table "employees", force: :cascade do |t|
+    t.string "first_name", null: false
+    t.string "last_name", null: false
+    t.string "full_name", null: false
+    t.string "email", null: false
+    t.string "job_title", null: false
+    t.string "department", null: false
+    t.string "country", null: false
+    t.integer "salary_cents", null: false
+    t.string "currency", default: "USD", null: false
+    t.date "hire_date", null: false
+    t.string "employment_type", null: false
+    t.integer "manager_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["country", "job_title"], name: "index_employees_on_country_and_job_title"
+    t.index ["country"], name: "index_employees_on_country"
+    t.index ["department"], name: "index_employees_on_department"
+    t.index ["email"], name: "index_employees_on_email", unique: true
+    t.index ["full_name"], name: "index_employees_on_full_name"
+    t.index ["manager_id"], name: "index_employees_on_manager_id"
+  end
+
+  add_foreign_key "employees", "employees", column: "manager_id"
 end
