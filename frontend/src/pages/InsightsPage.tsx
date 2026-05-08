@@ -1,10 +1,9 @@
-import { CountryStatsCard } from '../components/insights/CountryStatsCard'
-import { HeadcountByDepartment } from '../components/insights/HeadcountByDepartment'
-import { InsightsStatsStrip } from '../components/insights/InsightsStatsStrip'
-import { JobTitleLookup } from '../components/insights/JobTitleLookup'
-import { PercentileChart } from '../components/insights/PercentileChart'
+import { InsightsDeepDiveTabs } from '../components/insights/InsightsDeepDiveTabs'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 export default function InsightsPage() {
+  useDocumentTitle('Insights · Salary Management')
+
   return (
     <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 pb-20">
       <header className="space-y-3">
@@ -17,33 +16,14 @@ export default function InsightsPage() {
               Salary insights
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Explore pay bands by country, compare a role in a specific market, and see how teams
-              and distributions stack up — similar to what you see on salary comparison sites, backed
-              by your live API data.
+              Pulse, market tables, and distribution charts in one workspace — switch tabs to focus
+              on executive summaries or deep analytics without losing cached data.
             </p>
           </div>
         </div>
       </header>
 
-      <InsightsStatsStrip />
-
-      <section className="space-y-4">
-        <h2 className="text-sm font-semibold text-foreground">Market overview</h2>
-        <CountryStatsCard />
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-sm font-semibold text-foreground">Role & location</h2>
-        <JobTitleLookup />
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-sm font-semibold text-foreground">Distributions & teams</h2>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <PercentileChart />
-          <HeadcountByDepartment />
-        </div>
-      </section>
+      <InsightsDeepDiveTabs />
     </main>
   )
 }

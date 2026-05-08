@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { ThemeProvider } from 'next-themes'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -36,16 +37,18 @@ vi.mock('./api/insights', () => ({
   },
 }))
 
-function wrapper(ui: ReactElement) {
+function wrapper(ui: ReactElement, initialEntries = ['/']) {
   const client = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
     },
   })
   return (
-    <QueryClientProvider client={client}>
-      <MemoryRouter>{ui}</MemoryRouter>
-    </QueryClientProvider>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
   )
 }
 
@@ -65,10 +68,16 @@ describe('App', () => {
     const user = userEvent.setup()
     render(wrapper(<App />))
 
-    await user.click(screen.getByRole('link', { name: /insights/i }))
+    await user.click(screen.getByRole('link', { name: /^insights$/i }))
 
     expect(
       await screen.findByRole('heading', { name: /salary insights/i }),
     ).toBeInTheDocument()
+  })
+
+  it('shows the not-found page for unknown routes', async () => {
+    render(wrapper(<App />, ['/this-route-does-not-exist']))
+
+    expect(await screen.findByRole('heading', { name: /page not found/i })).toBeInTheDocument()
   })
 })

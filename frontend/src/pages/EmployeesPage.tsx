@@ -21,8 +21,10 @@ import {
 } from '../features/employees/hooks'
 import type { Employee } from '../features/employees/types'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 export default function EmployeesPage() {
+  useDocumentTitle('Employees · Salary Management')
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(25)
   const [country, setCountry] = useState('')
