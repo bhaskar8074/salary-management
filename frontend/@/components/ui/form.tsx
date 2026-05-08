@@ -4,6 +4,8 @@ import * as React from "react"
 import {
   Controller,
   type ControllerProps,
+  type FieldPath,
+  type FieldValues,
   FormProvider,
   useFormContext,
 } from "react-hook-form"
@@ -13,8 +15,8 @@ import { cn } from "@/lib/utils"
 const Form = FormProvider
 
 function FormField<
-  TFieldValues extends Record<string, unknown>,
-  TName extends string,
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >(props: ControllerProps<TFieldValues, TName>) {
   return <Controller {...props} />
 }
