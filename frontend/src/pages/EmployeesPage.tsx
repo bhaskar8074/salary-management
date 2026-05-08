@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -60,23 +61,43 @@ export default function EmployeesPage() {
     hasListData && total === 0 && filtersActive && !showSkeleton && !listQuery.isError
 
   return (
-    <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 pb-16">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">Employees</h1>
-          <p className="text-sm text-muted-foreground">
-            List, filter, and edit salary records wired to the Rails API.
+    <main className="mx-auto max-w-7xl space-y-8 px-4 py-10 pb-20">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400">
+            Directory
           </p>
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md">
+              <Users className="h-6 w-6" aria-hidden />
+            </div>
+            <div className="space-y-2">
+              <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
+                People & payroll
+              </h1>
+              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Search and filter your roster like a modern HR directory — edit records, sort markets,
+                and keep salary data aligned with the API.
+              </p>
+            </div>
+          </div>
         </div>
-        <Button type="button" onClick={() => setCreateOpen(true)}>
+        <Button
+          type="button"
+          className="h-11 shrink-0 rounded-full bg-emerald-600 px-6 font-semibold text-white shadow-md hover:bg-emerald-700"
+          onClick={() => setCreateOpen(true)}
+        >
           Add employee
         </Button>
-      </div>
+      </header>
 
-      <Card>
-        <CardHeader className="border-b">
-          <CardTitle className="text-base">Filters</CardTitle>
-          <CardDescription>Country and job titles are derived from aggregated employee data.</CardDescription>
+      <Card className="overflow-hidden border-0 shadow-md ring-1 ring-black/5 dark:ring-white/10">
+        <CardHeader className="border-b bg-muted/25">
+          <CardTitle className="text-lg font-semibold">Find people</CardTitle>
+          <CardDescription>
+            Narrow by country or role, then search by name or email — filters use live aggregated
+            facets from your data.
+          </CardDescription>
           <EmployeesFilterToolbar
             country={country}
             jobTitle={jobTitle}
@@ -94,7 +115,7 @@ export default function EmployeesPage() {
             onSearchChange={setSearchInput}
           />
         </CardHeader>
-        <CardContent className="pt-6">
+        <CardContent className="bg-card/50 pt-6">
           {listQuery.isError ? (
             <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
               {listQuery.error instanceof Error
@@ -102,14 +123,18 @@ export default function EmployeesPage() {
                 : 'Could not load employees.'}
             </p>
           ) : showGlobalEmpty ? (
-            <div className="flex flex-col items-center justify-center gap-4 rounded-lg border border-dashed py-16 text-center">
+            <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-muted-foreground/25 bg-muted/20 py-16 text-center">
               <div className="space-y-1">
                 <p className="text-sm font-medium">No employees yet</p>
                 <p className="max-w-md text-xs text-muted-foreground">
                   Seed the database or create the first payroll record from here.
                 </p>
               </div>
-              <Button type="button" onClick={() => setCreateOpen(true)}>
+              <Button
+                type="button"
+                className="rounded-full bg-emerald-600 px-6 font-semibold text-white hover:bg-emerald-700"
+                onClick={() => setCreateOpen(true)}
+              >
                 Add employee
               </Button>
             </div>

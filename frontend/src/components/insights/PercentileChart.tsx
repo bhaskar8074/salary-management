@@ -9,6 +9,8 @@ import {
   YAxis,
 } from 'recharts'
 
+import { BarChart3 } from 'lucide-react'
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -26,14 +28,21 @@ export function PercentileChart() {
   const { data, isPending, isError, error } = usePercentiles()
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Salary percentiles by country</CardTitle>
-        <CardDescription>
-          Distribution shape per country — values are full currency amounts (from cents in the API).
-        </CardDescription>
+    <Card className="flex h-full flex-col overflow-hidden border-0 shadow-md ring-1 ring-black/5 dark:ring-white/10">
+      <CardHeader className="border-b bg-muted/30 pb-4">
+        <div className="flex gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <BarChart3 className="h-5 w-5" aria-hidden />
+          </div>
+          <div className="space-y-1">
+            <CardTitle className="text-lg font-semibold">Pay distribution by country</CardTitle>
+            <CardDescription className="text-sm leading-relaxed">
+              P25–P90 bands per market — taller bars show where pay compresses or stretches.
+            </CardDescription>
+          </div>
+        </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 pt-6">
         {isPending ? (
           <Skeleton className="h-[360px] w-full" />
         ) : isError ? (
@@ -43,7 +52,7 @@ export function PercentileChart() {
         ) : !data?.length ? (
           <p className="text-sm text-muted-foreground">No percentile data yet.</p>
         ) : (
-          <div className="h-[360px] w-full min-w-0">
+          <div className="h-[360px] w-full min-w-0 rounded-xl bg-muted/20 p-2 ring-1 ring-black/[0.04] dark:ring-white/10">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />

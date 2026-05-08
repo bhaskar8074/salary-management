@@ -40,8 +40,10 @@ export function EmployeesFilterToolbar({
           onValueChange={(v) => onCountryChange(sentinelToFilterValue(v ?? ''))}
           disabled={optionsPending}
         >
-          <SelectTrigger className="w-full min-w-0 justify-between">
-            <SelectValue placeholder="All countries" />
+          <SelectTrigger className="w-full min-w-0 justify-between rounded-xl border-border/80 bg-background/80 shadow-sm">
+            <SelectValue placeholder="All countries">
+              {country ? country : 'All countries'}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={filterValueToSentinel('')}>All countries</SelectItem>
@@ -61,8 +63,10 @@ export function EmployeesFilterToolbar({
           onValueChange={(v) => onJobTitleChange(sentinelToFilterValue(v ?? ''))}
           disabled={optionsPending}
         >
-          <SelectTrigger className="w-full min-w-0 justify-between">
-            <SelectValue placeholder="All titles" />
+          <SelectTrigger className="w-full min-w-0 justify-between rounded-xl border-border/80 bg-background/80 shadow-sm">
+            <SelectValue placeholder="All titles">
+              {jobTitle ? jobTitle : 'All titles'}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={filterValueToSentinel('')}>All titles</SelectItem>
@@ -83,6 +87,7 @@ export function EmployeesFilterToolbar({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Name, email, role…"
           aria-label="Search employees"
+          className="rounded-xl border-border/80 bg-background/80 shadow-sm"
         />
       </div>
     </div>

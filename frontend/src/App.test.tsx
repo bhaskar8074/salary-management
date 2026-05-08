@@ -57,7 +57,7 @@ describe('App', () => {
   it('renders the employees workspace', async () => {
     render(wrapper(<App />))
     expect(
-      await screen.findByRole('heading', { name: /employees/i }),
+      await screen.findByRole('heading', { name: /people & payroll/i }),
     ).toBeInTheDocument()
   })
 
@@ -67,6 +67,8 @@ describe('App', () => {
 
     await user.click(screen.getByRole('link', { name: /insights/i }))
 
-    expect(await screen.findByRole('heading', { name: /^insights$/i })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: /salary insights/i }),
+    ).toBeInTheDocument()
   })
 })
