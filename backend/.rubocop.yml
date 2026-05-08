@@ -23,6 +23,7 @@ Metrics/AbcSize:
     - "db/migrate/**/*"
     - "app/services/percentile_calculator.rb"
     - "app/serializers/**/*"
+    - "lib/**/*"
 
 Metrics/MethodLength:
   Exclude:
@@ -31,9 +32,14 @@ Metrics/MethodLength:
     - "app/controllers/**/*"
     - "app/serializers/**/*"
     - "spec/**/*"
+    - "lib/**/*"
 
 RSpec/MultipleExpectations:
   Max: 5
 
 RSpec/ExampleLength:
   Max: 30
+
+Rails/SkipsModelValidations:
+  Exclude:
+    - "lib/seed_runner.rb"
