@@ -1,31 +1,61 @@
-# Performance notes
+# Performance
 
 ## Seeding (`SeedRunner`)
 
-- **Strategy**: `Employee.delete_all` keeps runs idempotent, then `Employee.insert_all!` in batches of **1,000** rows (trusted data; validations skipped for speed). Names come from `db/seed_data/*.txt` via `NameGenerator`. A second pass bulk-updates **`manager_id`** for roughly **one in eight** rows (`ManagerAssigner`), using batched `UPDATE … CASE`.
-- **Target**: fewer than **3 seconds** wall time for **10,000** employees on a modern laptop.
-- **Sample benchmark** (`cd backend && bundle exec rake benchmark:seed SEED_COUNT=10000` on one local run):
+- **Strategy**: `Employee.delete_all` for idempotency, then **`Employee.insert_all!`** in batches of **1,000** (trusted generator data). **`NameGenerator`** reads fixed word lists; **`ManagerAssigner`** runs a second batched pass for ~**1 manager per 8** employees.
+- **Target**: **&lt; 3 seconds** wall clock for **10,000** employees on a typical laptop.
 
-  | Metric        | Approx value |
-  |---------------|---------------|
-  | Wall time     | **~2.5 s**    |
-  | Resulting rows| 10_000       |
-  | Rows with manager | ~1_250 (every 8th position from index 7) |
+### Benchmark (sample)
 
-Compare to looping `Employee.create!` for 10k rows: thousands of INSERT and validation passes would typically push runtimes far beyond the bulk path.
+Run:
+
+```bash
+cd backend && bundle exec rake benchmark:seed SEED_COUNT=10000
+```
+
+| Metric | Approx |
+|--------|--------|
+| Wall time | **~2.5 s** (local sample) |
+| Rows | 10_000 |
+| Rows with `manager_id` | ~1_250 |
+
+**Naive alternative:** looping **`Employee.create!`** — thousands of INSERT round-trips plus validations — typically **orders of magnitude slower** than bulk insert.
 
 ## Aggregation queries (`SalaryInsights`)
 
-- Country and department aggregates use **`GROUP BY`** with **`MIN` / `MAX` / `AVG` / `COUNT`** so the database does the work instead of Ruby.
-- Percentiles load only **`salary_cents`** per country because SQLite lacks `PERCENTILE_CONT`; math runs in Ruby on one column (`PercentileCalculator`).
+- **Country / department**: single-query **`GROUP BY`** with aggregates (`MIN`, `MAX`, `AVG`, `COUNT`) — DB does the heavy work.
+- **Percentiles**: SQLite has no **`PERCENTILE_CONT`**; implementation loads **`salary_cents`** per country (sorted) and computes percentiles in **`PercentileCalculator`** — acceptable at 10k rows, worth revisiting at millions.
 
-## Indexes (employees)
+### Query plan (SQLite)
 
-Indexed columns relevant to filtering and lookups: **`country`**, **`email`** (unique), **`[country, job_title]`**, **`department`**, **`manager_id`**, **`full_name`**. Filter and LIKE search stay on indexed or selective columns where possible.
+For rollups similar to `by_country`, **`EXPLAIN QUERY PLAN`** on the grouped relation should show use of the **`country`** index where filtering applies. Exact output depends on SQLite version; re-run locally after schema changes:
 
-## At much larger scale (e.g. 1 million employees)
+```bash
+cd backend && bin/rails runner "
+rel = Employee.group(:country).select('country', 'MIN(salary_cents)', 'MAX(salary_cents)', 'AVG(salary_cents)', 'COUNT(*)')
+puts ActiveRecord::Base.connection.execute(\"EXPLAIN QUERY PLAN #{rel.to_sql}\").map(&:to_h)
+"
+```
 
-- Move from SQLite to Postgres (or similar) with connection pooling and server-side parallelism.
-- Keep bulk inserts batched; consider **COPY** / bulk load for initial data.
-- Revisit percentile strategy (native window functions).
-- Tune pagination defaults and caching for hot aggregates.
+## Indexes (`employees`)
+
+Aligned with filters and insights:
+
+- **`index_employees_on_country`**
+- **`index_employees_on_country_and_job_title`**
+- **`index_employees_on_department`**
+- **`index_employees_on_email`** (unique)
+- **`index_employees_on_full_name`**
+- **`index_employees_on_manager_id`**
+
+## N+1 prevention
+
+- **Index JSON**: serializers map over **already-loaded** collections; list endpoint uses **one query + pagination**, not per-row `Employee.find`.
+- **Insights**: aggregation methods use **relation-level** `group` / `pluck` — no Ruby loop firing queries per employee row for country summaries.
+
+## At ~1M employees
+
+- Move to **Postgres**: connection pooling, parallel queries, native percentiles.
+- **Bulk load** (`COPY`) or larger **`insert_all!`** batches for initial imports.
+- **Materialized views** or cached aggregate tables for hot dashboards if API latency matters.
+- **Partitioning** by country or shard key if regulatory boundaries require it.
