@@ -99,17 +99,20 @@ Replace these with real PNG/JPEG exports if you prefer; the SVGs below are light
 
 | Screen | Preview |
 |--------|---------|
-| Employees directory | ![Employees](docs/screenshots/01-employees.svg) |
-| Insights — pulse / KPIs | ![Insights pulse](docs/screenshots/02-insights-pulse.svg) |
-| Insights — charts | ![Insights charts](docs/screenshots/03-insights-charts.svg) |
+| Employees directory | <img width="1440" height="756" alt="Screenshot 2026-05-09 at 1 05 08 AM" src="https://github.com/user-attachments/assets/6a22a60e-a37d-4fca-b442-711f7f1b32aa" />
+
+ |
+| Insights — pulse / KPIs |  <img width="1425" height="755" alt="Screenshot 2026-05-09 at 1 32 37 AM" src="https://github.com/user-attachments/assets/17d28b57-583c-4bfe-bec9-d8d7df9751eb" />  <img width="1440" height="761" alt="Screenshot 2026-05-09 at 1 36 08 AM" src="https://github.com/user-attachments/assets/ecfda1c9-abe6-4915-91d1-d0275445beea" />
+ |
+| Insights — charts | <img width="1416" height="715" alt="Screenshot 2026-05-09 at 1 33 43 AM" src="https://github.com/user-attachments/assets/914f17a6-a6e2-48db-ae35-4a1b651ba55b" />
+ |
 
 ---
 
 ## Demo video
 
-**Add your walkthrough link before submission** (e.g. Loom):
 
-- [Demo video (replace with your link)](https://www.loom.com/share/replace-with-your-recording)
+- [Demo video ](https://drive.google.com/file/d/1VA6E7v_u4l2OCs9dBM3H-ChZ3vqNyghr/view?usp=drive_link)
 
 ---
 
