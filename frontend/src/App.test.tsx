@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -24,6 +25,14 @@ vi.mock('./api/employees', () => ({
 vi.mock('./api/insights', () => ({
   insightsApi: {
     byCountry: vi.fn(async () => []),
+    byJobTitle: vi.fn(async () => ({
+      country: 'US',
+      job_title: 'Engineer',
+      avg: 100,
+      count: 1,
+    })),
+    percentiles: vi.fn(async () => []),
+    headcount: vi.fn(async () => []),
   },
 }))
 
@@ -50,5 +59,14 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { name: /employees/i }),
     ).toBeInTheDocument()
+  })
+
+  it('navigates to the insights dashboard', async () => {
+    const user = userEvent.setup()
+    render(wrapper(<App />))
+
+    await user.click(screen.getByRole('link', { name: /insights/i }))
+
+    expect(await screen.findByRole('heading', { name: /^insights$/i })).toBeInTheDocument()
   })
 })
