@@ -19,6 +19,11 @@ import {
 import { formatCents } from '../../features/insights/format'
 import { useCountryStats, useJobTitleCohort } from '../../features/insights/hooks'
 
+const selectShell =
+  'h-12 w-full min-w-0 justify-between rounded-xl border-border/80 bg-background/95 text-left shadow-md ring-1 ring-black/[0.06] transition-[box-shadow,transform] hover:ring-black/10 active:scale-[0.99] dark:bg-background/70 dark:ring-white/12 dark:hover:ring-white/18'
+
+const selectList = 'max-h-72 min-w-[12rem] sm:min-w-[18rem]'
+
 export function JobTitleLookup() {
   const [country, setCountry] = useState('')
   const [jobTitle, setJobTitle] = useState('')
@@ -41,6 +46,9 @@ export function JobTitleLookup() {
     setJobTitle('')
   }
 
+  const titlesReady = Boolean(country) && !titleOptions.isPending && !titleOptions.isError
+  const noTitlesForMarket = titlesReady && jobTitles.length === 0
+
   return (
     <Card className="overflow-hidden border-0 shadow-md ring-1 ring-black/5 dark:ring-white/10">
       <CardHeader className="border-b bg-gradient-to-r from-slate-50/90 via-background to-background pb-5 dark:from-slate-900/40">
@@ -51,15 +59,16 @@ export function JobTitleLookup() {
           <div className="space-y-1">
             <CardTitle className="text-xl font-semibold">Compare a role in a market</CardTitle>
             <CardDescription className="max-w-2xl text-sm leading-relaxed">
-              Choose where people work and which job family to benchmark — we pull the cohort
-              average straight from your insights endpoint, like a quick salary lookup flow.
+              Job titles are loaded from{' '}
+              <span className="font-medium text-foreground">distinct values in your database</span> for
+              the selected country — not from a single page of results.
             </CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-6 p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-end">
-          <div className="grid min-w-0 flex-1 gap-2 lg:max-w-[220px]">
+        <div className="grid gap-4 rounded-2xl border border-border/60 bg-muted/15 p-4 shadow-inner ring-1 ring-black/[0.03] dark:border-border dark:bg-muted/10 dark:ring-white/5 sm:grid-cols-2">
+          <div className="grid min-w-0 gap-2">
             <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               <MapPin className="h-3.5 w-3.5" aria-hidden />
               Country
@@ -69,12 +78,12 @@ export function JobTitleLookup() {
               onValueChange={(v) => resetTitlesWhenCountryChanges(sentinelToFilterValue(v ?? ''))}
               disabled={countriesQuery.isPending}
             >
-              <SelectTrigger className="h-11 rounded-xl border-border/80 bg-background shadow-sm">
+              <SelectTrigger className={selectShell}>
                 <SelectValue placeholder="Select country">
                   {country ? country : 'Select country'}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={selectList}>
                 <SelectItem value={filterValueToSentinel('')}>Select country…</SelectItem>
                 {countries.map((c) => (
                   <SelectItem key={c} value={c}>
@@ -84,17 +93,18 @@ export function JobTitleLookup() {
               </SelectContent>
             </Select>
           </div>
-          <div className="grid min-w-0 flex-1 gap-2 lg:max-w-[280px]">
+          <div className="grid min-w-0 gap-2">
             <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               <Briefcase className="h-3.5 w-3.5" aria-hidden />
               Job title
             </span>
             <Select
+              key={`insight-job-title-${country || 'none'}`}
               value={filterValueToSentinel(jobTitle)}
               onValueChange={(v) => setJobTitle(sentinelToFilterValue(v ?? ''))}
-              disabled={!country || titleOptions.isPending}
+              disabled={!country || titleOptions.isPending || noTitlesForMarket}
             >
-              <SelectTrigger className="h-11 rounded-xl border-border/80 bg-background shadow-sm">
+              <SelectTrigger className={selectShell} aria-busy={titleOptions.isPending}>
                 <SelectValue placeholder="Job title">
                   {!country
                     ? 'Pick a country first'
@@ -103,7 +113,7 @@ export function JobTitleLookup() {
                       : 'Select job title'}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={selectList}>
                 <SelectItem value={filterValueToSentinel('')}>Select title…</SelectItem>
                 {jobTitles.map((t) => (
                   <SelectItem key={t} value={t}>
@@ -112,8 +122,24 @@ export function JobTitleLookup() {
                 ))}
               </SelectContent>
             </Select>
+            {titleOptions.isError ? (
+              <p className="text-xs text-destructive" role="alert">
+                {titleOptions.error instanceof Error
+                  ? titleOptions.error.message
+                  : 'Could not load job titles.'}
+              </p>
+            ) : null}
+            {noTitlesForMarket ? (
+              <p className="text-xs text-amber-800 dark:text-amber-300">
+                No job titles found for this country in the database.
+              </p>
+            ) : null}
           </div>
         </div>
+
+        {titleOptions.isPending && country ? (
+          <Skeleton className="h-10 w-full max-w-md rounded-xl" />
+        ) : null}
 
         {!canLookup ? (
           <p className="rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
@@ -129,7 +155,10 @@ export function JobTitleLookup() {
           </p>
         ) : cohort.data ? (
           <div className="relative overflow-hidden rounded-2xl border border-emerald-200/60 bg-gradient-to-br from-emerald-50/80 via-card to-card p-6 shadow-sm dark:border-emerald-900/50 dark:from-emerald-950/40">
-            <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-400/15 blur-2xl" aria-hidden />
+            <div
+              className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-400/15 blur-2xl"
+              aria-hidden
+            />
             <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">

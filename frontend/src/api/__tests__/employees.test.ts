@@ -33,6 +33,19 @@ describe('employeesApi', () => {
     vi.clearAllMocks()
   })
 
+  it('facets fetches distinct job titles', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: { data: { job_titles: ['A', 'B'] } },
+    })
+
+    const result = await employeesApi.facets({ country: 'US' })
+
+    expect(apiClient.get).toHaveBeenCalledWith('/api/v1/employees/facets', {
+      params: { country: 'US' },
+    })
+    expect(result.job_titles).toEqual(['A', 'B'])
+  })
+
   it('list calls correct endpoint with params', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({
       data: {

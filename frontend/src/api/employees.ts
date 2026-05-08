@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 import { apiClient } from './client'
 import {
   EmployeeCreateSchema,
@@ -13,7 +15,23 @@ import type {
   EmployeesListResponse,
 } from '../features/employees/types'
 
+const EmployeeFacetsResponseSchema = z.object({
+  data: z.object({
+    job_titles: z.array(z.string()),
+  }),
+})
+
+export type EmployeeFacets = z.infer<typeof EmployeeFacetsResponseSchema>['data']
+
 export const employeesApi = {
+  /** Distinct job titles from the database (not a single list page — avoids skewed samples). */
+  async facets(params: { country?: string } = {}): Promise<EmployeeFacets> {
+    const response = await apiClient.get('/api/v1/employees/facets', {
+      params: params.country ? { country: params.country } : {},
+    })
+    return EmployeeFacetsResponseSchema.parse(response.data).data
+  },
+
   async list(filters: EmployeeFilters = {}): Promise<EmployeesListResponse> {
     const response = await apiClient.get('/api/v1/employees', { params: filters })
     return EmployeesListResponseSchema.parse(response.data)

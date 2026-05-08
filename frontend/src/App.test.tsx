@@ -16,6 +16,7 @@ const emptyList = {
 vi.mock('./api/employees', () => ({
   employeesApi: {
     list: vi.fn(async () => emptyList),
+    facets: vi.fn(async () => ({ job_titles: ['Engineer', 'Designer'] })),
     create: vi.fn(),
     show: vi.fn(),
     update: vi.fn(),

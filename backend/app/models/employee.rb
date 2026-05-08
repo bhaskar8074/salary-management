@@ -25,6 +25,13 @@ class Employee < ApplicationRecord
   validates :country, iso_country: true
   validates :salary_cents, numericality: { only_integer: true, greater_than: 0 }
 
+  # Distinct job titles for filter UIs (optionally scoped by ISO country).
+  def self.distinct_job_titles(country: nil)
+    rel = all
+    rel = rel.where(country:) if country.present?
+    rel.distinct.order(:job_title).pluck(:job_title)
+  end
+
   private
 
   def normalize_full_name

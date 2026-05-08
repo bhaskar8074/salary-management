@@ -13,6 +13,11 @@ module Api
         }
       end
 
+      def facets
+        job_titles = Employee.distinct_job_titles(country: facets_country_param)
+        render json: { data: { job_titles: } }
+      end
+
       def show
         employee = Employee.find(params[:id])
         render json: { data: EmployeeSerializer.new(employee).to_h }
@@ -43,6 +48,11 @@ module Api
       end
 
       private
+
+      def facets_country_param
+        c = params[:country].to_s.strip.upcase
+        c.presence
+      end
 
       def filter_params
         params.permit(:country, :job_title, :department, :search).to_h.symbolize_keys

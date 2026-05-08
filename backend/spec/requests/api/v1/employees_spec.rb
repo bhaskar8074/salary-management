@@ -54,6 +54,31 @@ RSpec.describe 'Api::V1::Employees', type: :request do
     end
   end
 
+  describe 'GET /api/v1/employees/facets' do
+    it 'returns distinct job titles across all employees when country is omitted' do
+      create(:employee, country: 'US', job_title: 'Alpha Role')
+      create(:employee, country: 'CA', job_title: 'Beta Role')
+
+      get '/api/v1/employees/facets'
+
+      expect(response).to have_http_status(:ok)
+      titles = json_response.dig('data', 'job_titles')
+      expect(titles).to match_array(%w[Alpha Role Beta Role])
+    end
+
+    it 'returns distinct job titles only for the given country' do
+      create(:employee, country: 'US', job_title: 'Engineer')
+      create(:employee, country: 'US', job_title: 'Designer')
+      create(:employee, country: 'CA', job_title: 'Only In Canada')
+
+      get '/api/v1/employees/facets', params: { country: 'US' }
+
+      expect(response).to have_http_status(:ok)
+      titles = json_response.dig('data', 'job_titles')
+      expect(titles).to match_array(%w[Designer Engineer])
+    end
+  end
+
   describe 'POST /api/v1/employees' do
     it 'creates an employee and returns 201' do
       expect do

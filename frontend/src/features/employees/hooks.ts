@@ -58,13 +58,11 @@ export function useEmployeeFilterOptions(selectedCountry?: string) {
     staleTime: 60_000,
     queryFn: async () => {
       const byCountryRows = await insightsApi.byCountry()
-      const titlesRes = await employeesApi.list({
-        page: 1,
-        per_page: 100,
-        ...(selectedCountry ? { country: selectedCountry } : {}),
-      })
       const countries = [...new Set(byCountryRows.map((r) => r.country))].sort()
-      const jobTitles = [...new Set(titlesRes.data.map((e) => e.job_title))].sort()
+      const facet = await employeesApi.facets(
+        selectedCountry ? { country: selectedCountry } : {},
+      )
+      const jobTitles = [...facet.job_titles]
 
       return { countries, jobTitles }
     },

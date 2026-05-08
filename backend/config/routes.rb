@@ -9,7 +9,11 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resources :employees
+      resources :employees do
+        collection do
+          get :facets
+        end
+      end
       get 'insights/by_country', to: 'insights#by_country'
       get 'insights/by_job_title', to: 'insights#by_job_title'
       get 'insights/percentiles', to: 'insights#percentiles'
