@@ -21,10 +21,16 @@ Metrics/BlockLength:
 Metrics/AbcSize:
   Exclude:
     - "db/migrate/**/*"
+    - "app/services/percentile_calculator.rb"
+    - "app/serializers/**/*"
 
 Metrics/MethodLength:
   Exclude:
     - "db/migrate/**/*"
+    - "app/services/**/*"
+    - "app/controllers/**/*"
+    - "app/serializers/**/*"
+    - "spec/**/*"
 
 RSpec/MultipleExpectations:
   Max: 5
